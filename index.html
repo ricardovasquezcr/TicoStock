@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TicoStock | Ventas e Inventario</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div id="loginView" class="login-shell">
+      <section class="login-brand">
+        <div class="logo">
+          <div class="logo-mark">TS</div>
+          <div><span>TicoStock</span><small>CONTROL COMERCIAL</small></div>
+        </div>
+        <div class="brand-kicker">HECHO PARA EL COMERCIO LOCAL</div>
+        <h1>El negocio en orden,<br />todos los días.</h1>
+        <p>
+          Controle las ventas, las existencias y sus clientes desde un sistema
+          sencillo y pensado para trabajar sin complicaciones.
+        </p>
+        <div class="feature-list">
+          <span><b>01</b> Inventario</span><span><b>02</b> Ventas</span
+          ><span><b>03</b> Reportes</span>
+        </div>
+        <div class="local-note"><i></i> Sistema TicoStock · Costa Rica</div>
+      </section>
+      <section class="login-panel">
+        <form class="login-card" id="loginForm">
+          <div class="login-card-head">
+            <span>ACCESO AL SISTEMA</span>
+            <strong>TS</strong>
+          </div>
+          <h2>Iniciar sesión</h2>
+          <p>Digite sus datos de acceso para continuar.</p>
+          <div class="field">
+            <label for="username">Usuario</label
+            ><input
+              id="username"
+              autocomplete="username"
+              placeholder="Escriba su usuario"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="password">Contraseña</label
+            ><input
+              id="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Escriba su contraseña"
+              required
+            />
+          </div>
+          <div class="login-error" id="loginError"></div>
+          <button class="btn btn-primary btn-wide">Entrar a TicoStock</button>
+          <div class="login-help">¿Problemas para ingresar? Consulte al administrador.</div>
+        </form>
+      </section>
+    </div>
+
+    <div id="appView" class="app hidden">
+      <aside class="sidebar">
+        <div class="logo">
+          <div class="logo-mark">TS</div>
+          <span>TicoStock</span>
+        </div>
+        <nav class="nav" id="nav">
+          <button data-page="dashboard" class="active">
+            <span class="icon">⌂</span><span>Inicio</span></button
+          ><button data-page="clientes">
+            <span class="icon">♙</span><span>Clientes</span></button
+          ><button data-page="productos">
+            <span class="icon">▦</span><span>Productos</span></button
+          ><button data-page="ventas">
+            <span class="icon">◫</span><span>Ventas</span></button
+          ><button data-page="reportes">
+            <span class="icon">▥</span><span>Reportes</span>
+          </button>
+        </nav>
+        <div class="sidebar-foot">
+          <div class="user-chip">
+            <b id="sideUser"></b><span id="sideRole"></span>
+          </div>
+          <button class="logout" id="logoutBtn">Cerrar sesión</button>
+        </div>
+      </aside>
+      <div class="content">
+        <header class="topbar">
+          <h2 id="pageTitle">Panel principal</h2>
+          <div class="topbar-right">
+            <span id="alertBadge" class="badge badge-red">0 alertas</span
+            ><span id="roleBadge" class="badge badge-blue">Administrador</span>
+          </div>
+        </header>
+        <main class="main">
+          <section id="dashboard" class="section active">
+            <div class="welcome">
+              <div>
+                <h1>Resumen del negocio</h1>
+                <p>Información actualizada de ventas e inventario.</p>
+              </div>
+              <div id="today"></div>
+            </div>
+            <div class="cards">
+              <div class="metric">
+                <div class="metric-top">
+                  Ventas acumuladas <span class="metric-icon">₡</span>
+                </div>
+                <strong id="mSales">₡0</strong>
+              </div>
+              <div class="metric">
+                <div class="metric-top">
+                  Productos <span class="metric-icon">▦</span>
+                </div>
+                <strong id="mProducts">0</strong>
+              </div>
+              <div class="metric">
+                <div class="metric-top">
+                  Clientes <span class="metric-icon">♙</span>
+                </div>
+                <strong id="mClients">0</strong>
+              </div>
+              <div class="metric">
+                <div class="metric-top">
+                  Stock bajo <span class="metric-icon">!</span>
+                </div>
+                <strong id="mLow">0</strong>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>Ventas recientes</h3>
+                  <button class="btn btn-soft" data-go="ventas">
+                    Nueva venta
+                  </button>
+                </div>
+                <div class="table-wrap">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Artículos</th>
+                        <th>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recentSales"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Alertas de inventario</h3></div>
+                <div class="alert-list" id="alerts"></div>
+              </div>
+            </div>
+          </section>
+          <section id="clientes" class="section">
+            <div class="welcome">
+              <div>
+                <h1>Clientes</h1>
+                <p>Registro y consulta de clientes.</p>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="toolbar">
+                <input
+                  class="search"
+                  id="clientSearch"
+                  placeholder="Buscar por nombre o identificación"
+                /><button class="btn btn-primary" id="newClient">
+                  Agregar cliente
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Identificación</th>
+                      <th>Nombre</th>
+                      <th>Teléfono</th>
+                      <th>Correo</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clientsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          <section id="productos" class="section">
+            <div class="welcome">
+              <div>
+                <h1>Productos e inventario</h1>
+                <p>Controle precios, existencias y niveles mínimos.</p>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="toolbar">
+                <input
+                  class="search"
+                  id="productSearch"
+                  placeholder="Buscar por código o producto"
+                /><button class="btn btn-primary admin-only" id="newProduct">
+                  Agregar producto
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Producto</th>
+                      <th>Categoría</th>
+                      <th>Precio</th>
+                      <th>Existencia</th>
+                      <th>Mínimo</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="productsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          <section id="ventas" class="section">
+            <div class="welcome">
+              <div>
+                <h1>Registrar venta</h1>
+                <p>Seleccione un cliente y agregue productos.</p>
+              </div>
+            </div>
+            <div class="sales-layout">
+              <div class="panel">
+                <div class="field">
+                  <label>Cliente</label
+                  ><select id="saleClient"></select>
+                </div>
+                <div class="sale-form">
+                  <div class="field">
+                    <label>Producto</label
+                    ><select id="saleProduct"></select>
+                  </div>
+                  <div class="field">
+                    <label>Cantidad</label
+                    ><input id="saleQty" type="number" min="1" value="1" />
+                  </div>
+                  <button class="btn btn-soft" id="addCart">Agregar</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Subtotal</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="cartBody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="panel">
+                <h3>Resumen de la venta</h3>
+                <p style="color: var(--muted)">
+                  Revise los artículos antes de confirmar.
+                </p>
+                <div class="cart-total">
+                  <span>Total</span><span id="cartTotal">₡0</span>
+                </div>
+                <button class="btn btn-primary btn-wide" id="saveSale">
+                  Guardar venta</button
+                ><button
+                  class="btn btn-ghost btn-wide"
+                  id="clearCart"
+                  style="margin-top: 10px"
+                >
+                  Limpiar
+                </button>
+              </div>
+            </div>
+          </section>
+          <section id="reportes" class="section">
+            <div class="welcome">
+              <div>
+                <h1>Reportes</h1>
+                <p>Consulte el rendimiento de ventas e inventario.</p>
+              </div>
+            </div>
+            <div class="cards">
+              <div class="metric">
+                <div class="metric-top">Total vendido</div>
+                <strong id="rSales">₡0</strong>
+              </div>
+              <div class="metric">
+                <div class="metric-top">Transacciones</div>
+                <strong id="rCount">0</strong>
+              </div>
+              <div class="metric">
+                <div class="metric-top">Unidades en stock</div>
+                <strong id="rStock">0</strong>
+              </div>
+              <div class="metric">
+                <div class="metric-top">Valor inventario</div>
+                <strong id="rValue">₡0</strong>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head"><h3>Ventas realizadas</h3></div>
+                <div class="table-wrap">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>N.º</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Detalle</th>
+                        <th>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody id="salesReport"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h3>Existencias por producto</h3></div>
+                <div class="report-bars" id="stockBars"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div id="modalBack" class="modal-back hidden">
+      <div class="modal">
+        <h3 id="modalTitle"></h3>
+        <form id="modalForm">
+          <div id="modalFields" class="modal-grid"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="closeModal">
+              Cancelar</button
+            ><button class="btn btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="toast" class="toast hidden"></div>
+    <script src="js/app.js"></script>
+  </body>
+</html>
